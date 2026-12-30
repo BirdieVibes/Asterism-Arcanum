@@ -1,5 +1,6 @@
 package com.birdie.asterismarcanum.render;
 
+import com.birdie.asterismarcanum.AsterismArcanum;
 import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.*;
@@ -39,7 +40,7 @@ public class AstralSeaEffects extends DimensionSpecialEffects {
 
     public static final ResourceLocation SKY_LOCATION = IronsSpellbooks.id("textures/environment/pocket_dimension_sky.png");
     public static final ResourceLocation CLOUDS_LOCATION = IronsSpellbooks.id("textures/environment/pocket_clouds.png");
-    public static final ResourceLocation WISP_LOCATION = IronsSpellbooks.id("textures/environment/single_cloud.png");
+    public static final ResourceLocation WISP_LOCATION = AsterismArcanum.namespacePath("textures/environment/astral_tear.png");
 
     @Override
     public boolean renderSky(ClientLevel level, int ticks, float partialTick, Matrix4f modelViewMatrix, Camera camera, Matrix4f projectionMatrix, boolean isFoggy, Runnable setupFog) {
@@ -55,13 +56,13 @@ public class AstralSeaEffects extends DimensionSpecialEffects {
          * Skybox
          */
         float skyDistance = 400;
-        renderBox(poseStack, tesselator, skyDistance, 0, 1, GameRenderer::getPositionTexColorShader, SKY_LOCATION, 0xFF456575);
+        renderBox(poseStack, tesselator, skyDistance, 0, 1f, GameRenderer::getPositionTexColorShader, SKY_LOCATION, 0xFF456575);
         /*
          * Stars
          */
         float f = ticks + partialTick;
         float scale = .80f; // give buffer so rotated cubes don't clip through main skybox
-        int layers = 6;
+        int layers = 4;
         Random random = new Random(431);
         RenderSystem.blendFunc(GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ONE);
         for (int i = 0; i < layers; i++) {
@@ -79,36 +80,36 @@ public class AstralSeaEffects extends DimensionSpecialEffects {
             rgb.mul(intensity);
             rgb = new Vector3f(Math.min(rgb.x, 1), Math.min(rgb.y, 1), Math.min(rgb.z, 1));
             RenderSystem.setShaderColor(rgb.x, rgb.y, rgb.z, 1f);
-            renderBox(poseStack, tesselator, skyDistance * scale, 0, 4f + 2f * scale, GameRenderer::getPositionTexColorShader, CLOUDS_LOCATION, 0xFF808060);
+            renderBox(poseStack, tesselator, skyDistance * scale, 0, 10f * scale, GameRenderer::getPositionTexColorShader, CLOUDS_LOCATION, 0xFF808060);
             poseStack.popPose();
             scale -= 0.04f; // give slight separation between layers to prevent too much zfighting/artifacting
         }
         /*
          * Nebula
          */
-        var color = new Vector3f(.4f, .4f, .1f);
-        color.mul(0.2f);
+        var color = new Vector3f(1f, 1f, 1f);
+        color.mul(0.15f);
         // use ever-enclosing z offset to ensure new planes are always in front of old planes, preventing alpha clipping
         float zoff = renderNebula(poseStack, color, random, f, skyDistance, tesselator, scale, 0f);
-        color = new Vector3f(.2f, .4f, .4f);
-        color.mul(0.25f);
+        color = new Vector3f(1f, 1f, 1f);
+        color.mul(0.2f);
         zoff = renderNebula(poseStack, color, random, f, skyDistance, tesselator, scale, zoff);
-        color = new Vector3f(.4f, .4f, .01f);
+        color = new Vector3f(1f, 1f, 1f);
         color.mul(0.25f);
         zoff = renderNebula(poseStack, color, random, f, skyDistance, tesselator, scale, zoff);
 
         RenderSystem.enableDepthTest();
         RenderSystem.depthMask(true);
         RenderSystem.disableBlend();
-        RenderSystem.setShaderColor(1f, 1f, 1f, 1f);
+        RenderSystem.setShaderColor(1f, 1f, 1f, .2f);
         return true;
     }
 
     private static float renderNebula(PoseStack poseStack, Vector3f color, Random random, float f, float skyDistance, Tesselator tesselator, float scale, float zoff) {
         RenderSystem.setShaderColor(color.x, color.y, color.z, 1f);
-        int clouds = 15;
+        int clouds = 10;
         for (int i = 0; i < clouds; i++) {
-            float clusterScale = 0.15f + i * 0.003f;
+            float clusterScale = 0.15f + i * 0.001f;
             poseStack.pushPose();
             int count = (i + 1);
             float speed = 0.005f;
@@ -124,13 +125,13 @@ public class AstralSeaEffects extends DimensionSpecialEffects {
                         0, // y is distal axis
                         (random.nextFloat() - 0.5f)
                 );
-                offset.mul(skyDistance * 0.25f * (1 + j * .025f));
+                offset.mul(skyDistance * 0.5f * (1 + j * .5f));
                 poseStack.pushPose();
                 poseStack.translate(offset.x, zoff, offset.z);
-                renderPlane(poseStack, tesselator, skyDistance * scale, 0, 1, GameRenderer::getPositionTexColorShader, WISP_LOCATION, clusterScale, 0xFF606060);
+                renderPlane(poseStack, tesselator, skyDistance * scale, 0, .65f, GameRenderer::getPositionTexColorShader, WISP_LOCATION, clusterScale, 0xFFD1D1D1);
                 poseStack.popPose();
-//                poseStack.scale(0.75f, 0.75f, 0.75f);
-                zoff += 0.03f;
+                poseStack.scale(0.75f, 0.75f, 0.75f);
+                zoff += 0.23f;
             }
             poseStack.popPose();
         }

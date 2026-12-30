@@ -3,7 +3,7 @@ package com.birdie.asterismarcanum.item.armor;
 import com.birdie.asterismarcanum.entity.armor.AstralMagicArmorModel;
 import com.birdie.asterismarcanum.registries.ASARAttributeRegistry;
 import io.redspace.ironsspellbooks.entity.armor.GenericCustomArmorRenderer;
-import io.redspace.ironsspellbooks.item.armor.ImbuableChestplateArmorItem;
+import io.redspace.ironsspellbooks.item.armor.ExtendedArmorItem;
 import io.redspace.ironsspellbooks.registries.ArmorMaterialRegistry;
 import net.minecraft.world.item.ArmorItem;
 import net.neoforged.api.distmarker.Dist;
@@ -12,7 +12,7 @@ import software.bernie.geckolib.renderer.GeoArmorRenderer;
 
 import static io.redspace.ironsspellbooks.item.armor.ExtendedArmorItem.schoolAttributes;
 
-public class AstralMagicArmorItem extends ImbuableChestplateArmorItem {
+public class AstralMagicArmorItem extends ExtendedArmorItem {
     public AstralMagicArmorItem(ArmorItem.Type slot, Properties settings) {
         super(ArmorMaterialRegistry.SCHOOL, slot, settings, schoolAttributes(ASARAttributeRegistry.ASTRAL_SPELL_POWER));
     }
